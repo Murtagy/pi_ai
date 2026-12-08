@@ -19,12 +19,14 @@ Use this workflow for local code changes that need Plannotator review.
 1. Stage the intended changes and open a Plannotator review.
 2. Use the review's `decision` field:
    - `annotated`: address submitted feedback. Validate bug claims against the code; do not assume findings are correct.
-   - `approved`: continue the agreed next step; notes are non-blocking.
+   - `approved`: continue the agreed next step after applying explicit requested edits in annotations. Approval removes the need for another review round; it does not cancel those edits. Suggestions remain optional.
    - `dismissed`: no approval granted.
 3. During an active review, implement clear requested revisions before presenting the next code review. Use plan-first review for unresolved design decisions, not mechanical moves or diff size alone. When one item needs clarification, ask a focused question and continue independent, actionable items.
 4. Record important decisions in `local/docs/<feature-slug>/plan.md`. Record user questions and answers in `local/docs/<feature-slug>/qa.md`. Report verdicts and answers in `qa.md`.
 5. Keep plan/QA local. Stage for review when needed; unstage before code commits. Publish only when explicitly requested.
 6. Open next review session or proceed to further instructions.
+
+Before committing or publishing, reconcile every explicit review request against the final staged diff, including requested deletions. Carry unresolved requests across review rounds.
 
 
 Keep the plan assertive - what we do, rather that what we don't do. The architectural choises (of not doing something) can we written in a separate section.
