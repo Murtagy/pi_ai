@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Type } from "@earendil-works/pi-ai";
+import { StringEnum, Type } from "@earendil-works/pi-ai";
 import { getAgentDir, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { errorMessage, loadConfig, parseReviewArgs, REVIEW_HELP, type ReviewRequest } from "./review.ts";
 import { runBatch, type BatchResult } from "./batch.ts";
@@ -103,11 +103,12 @@ export default function branchReview(pi: ExtensionAPI): void {
     label: "Independent review",
     description: "Request independent reviews and WAIT for findings. Free-form instructions define scope: a PR (include repository or URL when ambiguous), worktree path, specific files, branch comparison, or architecture. " +
       "Reviewers inspect live files, including uncommitted/untracked files when requested; no commit required. Avoid editing while reviews run. Missing scope/access must be reported, not silently substituted. " +
-      "Each selected model runs two independent reviews: bugs (correctness, regressions, security, behavioral tests) and design (API simplicity, ownership, contracts, integration). Same scope, separate focus and contexts; no caller conversation is shared. Read-only review: no edits, checkout, fetch, commits, comments, or delegation. Feedback is not authorization to make changes. " +
-      "Defaults to astra and opus concurrently, with labeled reports; four runs by default. Select one model explicitly for two focused runs (legacy harness/model overrides select one model). Timeout/cancellation stops reviewer processes. One batch at a time; CLI reviewers are not OS-sandboxed. Compare reported scopes/SHAs; live files are not snapshot-isolated.",
+      "Select roles independently from models: bugs (correctness, regressions, security, behavioral tests), design (API structure, ownership, contracts, integration), deslop (unnecessary defenses, weak tests, comment noise, premature abstractions). Each selected model runs one independent review per selected role. Defaults to bugs and design; for a deslop review pass roles: [\"deslop\"]. Same scope, separate focus and contexts; no caller conversation is shared. Read-only review: no edits, checkout, fetch, commits, comments, or delegation. Feedback is not authorization to make changes. " +
+      "Defaults to astra and opus concurrently, with labeled reports; four runs by default. Select models and roles explicitly to narrow runs (legacy harness/model overrides select one model). Timeout/cancellation stops reviewer processes. One batch at a time; CLI reviewers are not OS-sandboxed. Compare reported scopes/SHAs; live files are not snapshot-isolated.",
     parameters: Type.Object({
       instructions: Type.String({ minLength: 1, description: "Free-form review task. Examples: Review PR #10490 in owner/repo, P0/P1 only; Review worktree /tmp/feature including uncommitted changes; Review /path/a.ts and /path/b.ts. Include enough repository/path context to identify scope." }),
-      reviewers: Type.Optional(Type.Array(Type.String({ enum: ["astra", "opus"] }), { minItems: 1, maxItems: 2, uniqueItems: true, description: "Defaults to astra and opus concurrently. Each selected model runs separate bugs and design reviews." })),
+      reviewers: Type.Optional(Type.Array(Type.String({ enum: ["astra", "opus"] }), { minItems: 1, maxItems: 2, uniqueItems: true, description: "Defaults to astra and opus concurrently. Each selected model runs each selected role." })),
+      roles: Type.Optional(Type.Array(StringEnum(["bugs", "design", "deslop"] as const), { minItems: 1, maxItems: 3, uniqueItems: true, description: "Independent reviewer roles. Defaults to bugs and design. Use [\"deslop\"] for a focused slop audit." })),
       harness: Type.Optional(Type.String({ enum: ["pi", "codex", "external"], description: "Override configured harness; also supply model when switching" })),
       model: Type.Optional(Type.String({ description: "Independent reviewer model. Pi requires provider/model. Defaults to review.json, NOT current session model." })),
     }),

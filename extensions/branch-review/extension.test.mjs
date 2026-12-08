@@ -139,6 +139,46 @@ for (const selection of [{ reviewers: ["astra"] }, { reviewers: ["opus"] }, { mo
   });
 }
 
+for (const selection of [
+  { roles: ["deslop"] },
+  { roles: ["design"], reviewers: ["opus"] },
+  { roles: ["bugs", "deslop"], reviewers: ["astra"] },
+  { roles: ["bugs", "design", "deslop"] },
+]) {
+  test(`roles select independent passes: ${JSON.stringify(selection)}`, { timeout: 20000 }, async (t) => {
+    const f = await fixture(t);
+    await writeFile(f.release, "continue");
+    const result = await f.extension.tools.get("request_review").definition.execute("roles", {
+      instructions: "Review current changes", ...selection,
+    }, undefined, undefined, f.ctx);
+    assert.deepEqual(result.details.reviews.map(({ name, focus }) => `${name}/${focus}`),
+      (selection.reviewers ?? ["astra", "opus"]).flatMap(name => selection.roles.map(role => `${name}/${role}`)));
+    for (const review of result.details.reviews) {
+      assert.ok(review.result);
+      const prompt = await readFile(join(review.result.artifactDir, "prompt.txt"), "utf8");
+      const metadata = JSON.parse(await readFile(join(review.result.artifactDir, "metadata.json"), "utf8"));
+      assert.equal(metadata.focus, review.focus);
+      assert.match(prompt, new RegExp(`Focus: ${review.focus}\\.`));
+      if (review.focus === "deslop") {
+        assert.match(prompt, /skills\/deslop-review\/SKILL.md/);
+        assert.match(prompt, /cleanup value.*confidence/);
+        assert.match(prompt, /smallest safe simplification/);
+        assert.doesNotMatch(prompt, /Focus: (bugs|design)\.|Order findings by severity/);
+      }
+    }
+  });
+}
+
+for (const roles of [[], ["deslop", "deslop"], ["unknown"]]) {
+  test(`invalid roles fail before starting reviewers: ${JSON.stringify(roles)}`, async (t) => {
+    const f = await fixture(t);
+    await assert.rejects(f.extension.tools.get("request_review").definition.execute("invalid", {
+      instructions: "Review current changes", roles,
+    }, undefined, undefined, f.ctx), /roles must contain/);
+    await assert.rejects(readFile(f.ready), { code: "ENOENT" });
+  });
+}
+
 test("blocking slash command remains cancellable and emits no successful report on cancellation", { timeout: 20000 }, async (t) => {
   const f = await fixture(t);
   const pending = f.extension.commands.get("review").handler("", f.ctx);

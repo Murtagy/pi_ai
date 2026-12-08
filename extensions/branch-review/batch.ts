@@ -14,6 +14,10 @@ export async function runBatch(options: {
 }): Promise<BatchResult> {
   const { request, agentDir, signal } = options;
   const names = request.reviewers ?? (request.harness || request.model ? ["astra"] : ["astra", "opus"]);
+  const roles: ReviewFocus[] = request.roles ?? ["bugs", "design"];
+  if (!roles.length || new Set(roles).size !== roles.length || roles.some(role => !["bugs", "design", "deslop"].includes(role))) {
+    throw new Error("roles must contain bugs, design, and/or deslop, without duplicates");
+  }
   if (!names.length || new Set(names).size !== names.length || names.some(name => !["astra", "opus"].includes(name))) {
     throw new Error("reviewers must contain astra and/or opus, without duplicates");
   }
@@ -38,7 +42,7 @@ export async function runBatch(options: {
     if (name === "opus") return parseConfig({ harness: "claude", model: "opus", base: saved.base, timeoutSeconds: saved.timeoutSeconds });
     return loadConfig(agentDir, request);
   }));
-  const runs = names.flatMap((name, index) => (["bugs", "design"] as const).map(focus => ({ name, index, focus })));
+  const runs = names.flatMap((name, index) => roles.map(focus => ({ name, index, focus })));
   const reviews = await Promise.all(runs.map(async ({ name, index, focus }) => {
     const progress = (text: string) => options.onProgress?.(`[${name}/${focus}] ${text}`);
     try {
