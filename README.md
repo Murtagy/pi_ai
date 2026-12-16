@@ -39,14 +39,13 @@ Existing correct symlinks need no changes; preserve or resolve conflicting paths
 ## Instruction files
 
 - `.pi/agent/AGENTS.md`: small always-loaded permission and editing rules, plus explicit routing to coding and PR skills.
-- `contexts/dohop/AGENTS.md`: Dohop repository locations, loaded only under `~/dohop`.
+- Work-specific context, such as repository locations and internal tools, stays out of this repository: keep it in an untracked `AGENTS.md` at the root of the work directory, so it loads only under that directory.
 - Project `AGENTS.md` files retain repository commands, framework constraints, and domain-specific warnings.
 
-After preserving any existing instruction files, link the tracked sources:
+After preserving any existing instruction files, link the tracked source:
 
 ```bash
 ln -s "$HOME/Dev/clones/pi_ai/.pi/agent/AGENTS.md" "$HOME/.pi/agent/AGENTS.md"
-ln -s "$HOME/Dev/clones/pi_ai/contexts/dohop/AGENTS.md" "$HOME/dohop/AGENTS.md"
 ```
 
 Pi discovers ancestor context files automatically. Skill descriptions support discovery, while the global instruction file explicitly requires loading coding practices before code work and the PR skill before drafting or editing a description. Run `/reload` after changing instructions or skills.

@@ -32,7 +32,3 @@ Use plain technical language in plans and qa.
 - Before writing, changing, or reviewing code, read `~/.pi/agent/skills/coding-practices/SKILL.md`.
 - Before drafting or editing PR descriptions, read `~/.pi/agent/skills/pr-description/SKILL.md`.
 - Use `local-review` when a Plannotator review workflow is requested or already active; ordinary coding does not require opening review UI.
-
-## Repository-specific references
-
-- To query deployed Python logs for `metabooking`, `robots`, or `libdohop`, see `~/dohop/libdohop/libdohop/ai_tools/logs/ai_debug.txt`.
