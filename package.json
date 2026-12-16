@@ -4,6 +4,7 @@
   "description": "Pi extensions for independent code review, ChatGPT/Codex plan status, and reasoning effort control",
   "type": "module",
   "author": "Maksim R",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Murtagy/pi_ai.git"
