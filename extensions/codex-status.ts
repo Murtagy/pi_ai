@@ -35,7 +35,7 @@ interface Credits {
 interface UsagePayload {
   plan_type?: string;
   rate_limit?: RateLimit | null;
-  additional_rate_limits?: AdditionalRateLimit[];
+  additional_rate_limits?: AdditionalRateLimit[] | null;
   credits?: Credits | null;
   rate_limit_reached_type?: { type?: string } | null;
 }
@@ -194,26 +194,17 @@ function updateStatusUi(
   if (payload === undefined) {
     ctx.ui.setStatus(
       STATUS_KEY,
-      failed ? `${provider}: unavailable` : `${provider}: no data`,
+      ctx.ui.theme.fg('dim', failed ? `${provider}: unavailable` : `${provider}: no data`),
     );
     return;
   }
 
-  ctx.ui.setStatus(STATUS_KEY, formatSummary(provider, payload));
+  ctx.ui.setStatus(STATUS_KEY, ctx.ui.theme.fg('dim', formatSummary(payload)));
 }
 
-function formatSummary(provider: string, payload: UsagePayload): string {
-  const plan = capitalize(payload.plan_type ?? provider);
-  const primary = payload.rate_limit?.primary_window;
-  const credits = formatCredits(payload.credits);
-  const used = primary?.used_percent;
-  const parts = [plan];
-
-  if (used !== undefined) parts.push(`${Math.round(used)}% used`);
-  if (credits !== undefined) parts.push(credits);
-  parts.push('chatgpt');
-
-  return parts.join(' · ');
+function formatSummary(payload: UsagePayload): string {
+  const used = payload.rate_limit?.primary_window?.used_percent;
+  return used === undefined ? 'no data' : `${Math.round(used)}% used`;
 }
 
 function formatDetailedOutput(payload: UsagePayload): string {
@@ -368,6 +359,7 @@ function isUsagePayload(value: unknown): value is UsagePayload {
   if (!isOptionalNullable(value.rate_limit, isRateLimit)) return false;
   if (
     value.additional_rate_limits !== undefined &&
+    value.additional_rate_limits !== null &&
     (!Array.isArray(value.additional_rate_limits) ||
       !value.additional_rate_limits.every(isAdditionalRateLimit))
   ) {

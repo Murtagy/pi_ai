@@ -25,6 +25,7 @@
   "pi": {
     "extensions": [
       "./extensions/codex-status.ts",
+      "./extensions/minimal-footer.ts",
       "./extensions/effort.ts",
       "./extensions/branch-review/index.ts"
     ]
