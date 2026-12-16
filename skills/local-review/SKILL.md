@@ -33,9 +33,14 @@ Keep the plan assertive - what we do, rather that what we don't do. The architec
 
 While Plannotator is involved, conduct subsequent review discussion through Plannotator.
 
-## Wait for review in Pi
+## Wait for review
 
-Launch each interactive Plannotator `review` or `annotate` in a foreground Bash call with the `timeout` field omitted entirely—not `0` or a large number. Keep that call active until the reviewer submits, approves, or dismisses; then consume the returned decision immediately. Run timed checks in separate calls. This takes precedence over the Plannotator reference’s long-timeout/background alternatives.
+Each interactive Plannotator `review` or `annotate` blocks until the reviewer submits, approves, or dismisses, which can take a long time. Launch it so that nothing ends it before then:
+
+- If your shell tool can run a command with no time limit (Pi's Bash), run it in the foreground with the `timeout` field left out entirely, not `0` or a large number.
+- If your shell tool caps foreground commands (Claude Code), run it in the background with the longest timeout allowed (`run_in_background`, `timeout: 7200000`), end the turn, and read the output when the command exits.
+
+Consume the returned decision immediately. Run timed checks in separate calls. Do not stop the session to move on: one that ends without a decision gives no feedback. This takes precedence over the Plannotator reference’s other launch options.
 
 ```json
 {
