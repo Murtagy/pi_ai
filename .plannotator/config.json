@@ -14,7 +14,8 @@
     }
   },
   "diffOptions": {
-    "diffStyle": "unified"
+    "diffStyle": "split",
+    "overflow": "wrap"
   },
   "displayOptions": {
     "showGrid": false
